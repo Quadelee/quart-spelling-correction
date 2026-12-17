@@ -5,4 +5,7 @@ Doctor Doom movie night countdown for Quade, Korte, Lauren and Hayden.
 - `photos.json`: tells the page which photo goes in each circle.
 - `photos/`: the four cropped portraits.
 
-The live page runs as a Claude artifact. Saving photos from the page and the Install as app button only work there.
+- `export/doom-countdown.html`: the whole page in one file, photos included. Open it in any browser or send it to anyone.
+- `build_export.py`: rebuilds that file after a change. Run `python3 build_export.py`.
+
+The live page also runs as a Claude artifact. Saving photos from the page and the Install as app button only work there.

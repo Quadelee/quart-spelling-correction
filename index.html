@@ -324,7 +324,7 @@ button.b.pri{color:#03140a;background:var(--glow);border-color:var(--glow);box-s
   <div class="crew" id="crew"></div>
   <div class="bar">
     <button type="button" id="snd" aria-pressed="false">Turn on sound</button>
-    <button type="button" id="edit" aria-pressed="false">Add photos</button>
+    <button type="button" id="edit" aria-pressed="false" hidden>Add photos</button>
     <button type="button" id="rep">Replay intro</button>
     <button type="button" id="inst" hidden>Install as app</button>
   </div>
@@ -351,8 +351,9 @@ const card=k=>document.querySelector(`.p[data-k="${k}"]`);
 let photos={};
 const show=(k,src)=>{const ph=card(k).querySelector('.ph'),img=ph.querySelector('img');img.onload=()=>ph.classList.add('has');img.onerror=()=>ph.classList.remove('has');img.src=src};
 const editLabel=()=>{const on=$('edit').getAttribute('aria-pressed')==='true';$('edit').textContent=on?'Done':(CREW.every(([k])=>photos[k])?'Change photos':'Add photos')};
-fetch('photos.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{
-  for(const [k] of CREW){const p=m&&m[k];if(typeof p==='string'&&/^photos\/[a-z]+-\d+\.jpg$/.test(p)){photos[k]=p;show(k,p)}}
+const EMBED={}; // filled in by build_export.py for the single-file copy
+(Object.keys(EMBED).length?Promise.resolve(EMBED):fetch('photos.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))).then(m=>{
+  for(const [k] of CREW){const p=m&&m[k];if(typeof p==='string'&&(/^photos\/[a-z]+-\d+\.jpg$/.test(p)||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p))){photos[k]=p;show(k,p)}}
   editLabel();
 });
 
@@ -478,6 +479,9 @@ $('go2').onclick=()=>play(false);
 $('skip').onclick=reveal;
 $('rep').onclick=()=>play(!!ac);
 if(still){intro.hidden=true;$('rep').hidden=true}
+
+/* photo editing only where Claude can save it */
+addEventListener('load',()=>cap('artifact').then(a=>{if(a)$('edit').hidden=false}));
 
 /* desktop app */
 cap('desktop').then(async d=>{
